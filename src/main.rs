@@ -9,4 +9,5 @@ fn main() {
     println!("Day 02 - Exercice 1");
     puzzle::d02::run_01();
     println!("Day 02 - Exercice 2");
+    puzzle::d02::run_02();
 }

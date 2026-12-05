@@ -2,7 +2,12 @@ use crate::puzzle::read_file_first_line;
 
 pub fn run_01() {
     let program = read_file_first_line("d02.txt");
-    println!("{}", run_01_with_program(&program));
+    println!("{}", run_with_program(&program));
+}
+
+pub fn run_02() {
+    let program = read_file_first_line("d02.txt");
+    println!("{}", run_with_rearranged_program(&program));
 }
 
 fn color_to_indice(color: char) -> usize {
@@ -17,7 +22,7 @@ fn color_to_indice(color: char) -> usize {
     }
 }
 
-fn run_01_with_program(program: &str) -> usize {
+fn run_with_program(program: &str) -> usize {
     let mut distance = 0;
     let mut pos = 0;
 
@@ -38,32 +43,49 @@ fn run_01_with_program(program: &str) -> usize {
     distance
 }
 
-fn run_02_with_program(program: &str) -> usize {
+fn run_with_rearranged_program(program: &str) -> usize {
     let mut instructions = vec![0; 6];
 
-    let mut chars = program.chars();
-    let first = color_to_indice(chars.next().unwrap());
-
-    for char in chars {
+    for char in program.chars() {
         instructions[color_to_indice(char)] += 1;
     }
 
-    let mut distance = if first == 0 { 6 } else { first };
+    let mut distance = instructions[0] * 6;
+
+    let mut last_pos = 6;
+    for i in (1..=5).rev() {
+        if instructions[i] == 0 {
+            continue;
+        }
+        distance += (instructions[i] - 1) * 6 + 6 - (last_pos - i);
+        last_pos = i;
+    }
 
     distance
 }
 
 #[cfg(test)]
 mod tests {
-    use crate::puzzle::d02::run_01_with_program;
+    use crate::puzzle::d02::{run_with_program, run_with_rearranged_program};
 
     #[test]
     fn test_01_example() -> Result<(), Box<dyn std::error::Error>> {
-        assert_eq!(11, run_01_with_program("roygbv"));
+        assert_eq!(11, run_with_program("roygbv"));
 
-        assert_eq!(30, run_01_with_program("vbgyor"));
+        assert_eq!(30, run_with_program("vbgyor"));
 
-        assert_eq!(35, run_01_with_program("vvvvvv"));
+        assert_eq!(35, run_with_program("vvvvvv"));
+
+        Ok(())
+    }
+
+    #[test]
+    fn test_02_example() -> Result<(), Box<dyn std::error::Error>> {
+        assert_eq!(33, run_with_rearranged_program("vrvbvg"));
+
+        assert_eq!(55, run_with_rearranged_program("groovyyoyo"));
+
+        assert_eq!(103, run_with_rearranged_program("roygbvroygbvroygbv"));
 
         Ok(())
     }
