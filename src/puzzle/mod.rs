@@ -6,6 +6,7 @@ use std::{
 
 pub mod d01;
 pub mod d02;
+pub mod d03;
 
 fn asset_path(name: &str) -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
